@@ -65,6 +65,12 @@ export function canApproveFor(state: DemoState, role: Role, userId: string, empl
   return role === "manager" && employee.managerId === userId;
 }
 
+/** Phone, attendance and leave balances: visible to the person, their direct manager, and admins. */
+export function canViewPrivate(role: Role, userId: string, employee: Employee) {
+  if (employee.id === userId || role === "admin") return true;
+  return role === "manager" && employee.managerId === userId;
+}
+
 export function pendingApprovals(state: DemoState) {
   const { role, userId } = state.session;
   return state.leaves

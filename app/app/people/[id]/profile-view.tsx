@@ -16,7 +16,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { updateEmployee } from "@/lib/actions";
 import { formatDay, toDay } from "@/lib/dates";
-import { dayStatus, directReports, employeeById } from "@/lib/logic";
+import { canViewPrivate, dayStatus, directReports, employeeById } from "@/lib/logic";
 import { dayStatusUi } from "@/lib/status-ui";
 
 function tenure(joinDate: string, now: Date) {
@@ -42,7 +42,7 @@ export function ProfileView() {
   const manager = employeeById(state, emp.managerId);
   const reports = directReports(state, emp.id);
   const st = dayStatusUi[dayStatus(state, emp.id, toDay(now), now)];
-  const canSeePrivate = role !== "employee" || me.id === emp.id;
+  const canSeePrivate = canViewPrivate(role, me.id, emp);
 
   function toggleActive() {
     if (!emp) return;
@@ -110,7 +110,7 @@ export function ProfileView() {
           <Card>
             <CardHeader title="Attendance" description="Hover a day for clock-in time" />
             <CardBody>
-              {canSeePrivate ? <MonthCalendar employeeId={emp.id} /> : <p className="text-muted">Only managers and HR can see someone else&rsquo;s attendance.</p>}
+              {canSeePrivate ? <MonthCalendar employeeId={emp.id} /> : <p className="text-muted">Only their manager and HR can see this attendance.</p>}
             </CardBody>
           </Card>
         </div>

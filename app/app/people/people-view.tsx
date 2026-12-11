@@ -42,6 +42,7 @@ export function PeopleView() {
   }, [state.employees, query, dept, showInactive]);
 
   function exportCsv() {
+    if (role !== "admin") return; // contains phone numbers: HR only
     downloadCsv(`employees-${today}.csv`, [
       ["Code", "Name", "Email", "Phone", "Title", "Department", "Location", "Manager", "Joined", "Status"],
       ...rows.map((e) => [e.code, e.name, e.email, e.phone, e.title, e.department, e.location, employeeById(state, e.managerId)?.name ?? "", e.joinDate, e.status]),
@@ -56,8 +57,12 @@ export function PeopleView() {
         description={`${state.employees.filter((e) => e.status === "active").length} active employees at ${state.settings.companyName}.`}
         action={
           <>
-            <Button variant="secondary" onClick={exportCsv}><Download className="size-4" /> Export</Button>
-            {role === "admin" && <Button onClick={() => setAdding(true)}><UserPlus className="size-4" /> Add employee</Button>}
+            {role === "admin" && (
+              <>
+                <Button variant="secondary" onClick={exportCsv}><Download className="size-4" /> Export</Button>
+                <Button onClick={() => setAdding(true)}><UserPlus className="size-4" /> Add employee</Button>
+              </>
+            )}
           </>
         }
       />
