@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 64" role="img" aria-label="Crewbase">
+  <path d="M47.56 16.44A22 22 0 1 0 47.56 47.56" fill="none" stroke="#0F766E" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="53" cy="32" r="6" fill="#14B8A6"/>
+  <text x="74" y="44" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="650" letter-spacing="-0.8" fill="#1C1B19">Crewbase</text>
+</svg>

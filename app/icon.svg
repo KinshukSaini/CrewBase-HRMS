@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .c { stroke: #0F766E } .d { fill: #14B8A6 }
+    @media (prefers-color-scheme: dark) { .c { stroke: #2BB5A3 } .d { fill: #5EEAD4 } }
+  </style>
+  <path class="c" d="M47.56 16.44A22 22 0 1 0 47.56 47.56" fill="none" stroke-width="8" stroke-linecap="round"/>
+  <circle class="d" cx="53" cy="32" r="6"/>
+</svg>

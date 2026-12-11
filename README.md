@@ -1,3 +1,5 @@
+<img src="public/brand/crewbase-logo-light.svg" alt="Crewbase" height="48">
+
 # Crewbase: HR for growing teams
 
 People, attendance and leave management for startups and small businesses (10–200 employees), built as a fast, self-serve alternative to heavyweight HRMS tools.
