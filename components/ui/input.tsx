@@ -9,7 +9,7 @@ export function Input({ className, icon, ...props }: InputHTMLAttributes<HTMLInp
         className={cn(
           "h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm placeholder:text-muted",
           "focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary",
-          icon && "pl-9",
+          Boolean(icon) && "pl-9",
         )}
         {...props}
       />

@@ -1,0 +1,55 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { ToastProvider } from "@/components/ui/toast";
+import { Skeleton } from "@/components/ui/skeleton";
+import { employeeById } from "@/lib/logic";
+import { useDemoState } from "@/lib/store";
+import type { DemoState } from "@/lib/types";
+
+const DemoContext = createContext<DemoState | null>(null);
+
+export function DemoProvider({ children }: { children: ReactNode }) {
+  const state = useDemoState();
+  if (!state) return <PageSkeleton />;
+  return (
+    <DemoContext.Provider value={state}>
+      <ToastProvider>{children}</ToastProvider>
+    </DemoContext.Provider>
+  );
+}
+
+export function useDemo(): DemoState {
+  const s = useContext(DemoContext);
+  if (!s) throw new Error("useDemo must be used inside DemoProvider");
+  return s;
+}
+
+export function useMe() {
+  const s = useDemo();
+  const me = employeeById(s, s.session.userId);
+  if (!me) throw new Error("Demo user missing");
+  return { me, role: s.session.role };
+}
+
+/** Current time, refreshed every `ms` milliseconds (for live clocks). */
+export function useNow(ms = 30000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
+}
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading">
+      <Skeleton className="h-8 w-64" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-36" />)}
+      </div>
+      <Skeleton className="h-72" />
+    </div>
+  );
+}
