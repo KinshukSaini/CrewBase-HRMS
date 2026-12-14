@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useAuth } from "@/components/auth/auth-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { employeeById } from "@/lib/logic";
@@ -10,7 +11,33 @@ import type { DemoState } from "@/lib/types";
 const DemoContext = createContext<DemoState | null>(null);
 
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const state = useDemoState();
+  const rawState = useDemoState();
+  const { user } = useAuth();
+
+  const state = useMemo(() => {
+    if (!rawState || !user) return rawState;
+    return {
+      ...rawState,
+      employees: rawState.employees.map((emp) =>
+        emp.id === rawState.session.userId
+          ? {
+              ...emp,
+              name: user.name,
+              email: user.email || emp.email,
+              phone: user.phone,
+              title: user.title || "Team member",
+              department: user.department || emp.department,
+              location: user.location || "—",
+              joinDate: user.joinDate,
+              birthday: user.birthday,
+              managerId: user.managerId,
+              avatarUrl: user.avatarUrl,
+            }
+          : emp,
+      ),
+    };
+  }, [rawState, user]);
+
   if (!state) return <PageSkeleton />;
   return (
     <DemoContext.Provider value={state}>

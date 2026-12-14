@@ -45,9 +45,11 @@ export function Celebrations() {
   const window = Array.from({ length: 14 }, (_, i) => addDays(today, i));
   const items = activeEmployees(state).flatMap((e) => {
     const out: { e: typeof e; what: string; day: string; icon: "cake" | "party" }[] = [];
-    const bday = window.find((d) => d.slice(5) === e.birthday);
+    const bday = e.birthday ? window.find((d) => d.slice(5) === e.birthday) : undefined;
     if (bday) out.push({ e, what: "Birthday", day: bday, icon: "cake" });
-    const anniv = window.find((d) => d.slice(5) === e.joinDate.slice(5) && d.slice(0, 4) > e.joinDate.slice(0, 4));
+    const anniv = e.joinDate
+      ? window.find((d) => d.slice(5) === e.joinDate.slice(5) && d.slice(0, 4) > e.joinDate.slice(0, 4))
+      : undefined;
     if (anniv) out.push({ e, what: `${Number(anniv.slice(0, 4)) - Number(e.joinDate.slice(0, 4))} yr work anniversary`, day: anniv, icon: "party" });
     return out;
   }).sort((a, b) => a.day.localeCompare(b.day));
@@ -60,7 +62,7 @@ export function Celebrations() {
           <ul className="space-y-3">
             {items.map((c) => (
               <li key={c.e.id + c.what} className="flex items-center gap-3">
-                <Avatar name={c.e.name} size="sm" />
+                <Avatar name={c.e.name} src={c.e.avatarUrl} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{c.e.name}</p>
                   <p className="text-xs text-muted">{c.what} · {c.day === today ? "Today" : formatDay(c.day, { weekday: "short", day: "numeric", month: "short" })}</p>

@@ -42,7 +42,15 @@ export function ProfileView() {
   const manager = employeeById(state, emp.managerId);
   const reports = directReports(state, emp.id);
   const st = dayStatusUi[dayStatus(state, emp.id, toDay(now), now)];
+  const isMe = emp.id === me.id;
   const canSeePrivate = canViewPrivate(role, me.id, emp);
+  const canEdit = isMe || role === "admin";
+  const joinedLabel = emp.joinDate
+    ? `${formatDay(emp.joinDate, { day: "numeric", month: "short", year: "numeric" })} · ${tenure(emp.joinDate, now)}`
+    : "Not set";
+  const birthdayLabel = emp.birthday
+    ? formatDay(`2000-${emp.birthday}`, { day: "numeric", month: "long" })
+    : "Not set";
 
   function toggleActive() {
     if (!emp) return;
@@ -58,7 +66,7 @@ export function ProfileView() {
       </Link>
       <Card className="p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <Avatar name={emp.name} size="lg" />
+          <Avatar name={emp.name} src={emp.avatarUrl} size="lg" />
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-semibold tracking-tight">{emp.name}</h1>
@@ -66,10 +74,12 @@ export function ProfileView() {
             </div>
             <p className="mt-0.5 text-muted">{emp.title} · {emp.department} · {emp.code}</p>
           </div>
-          {role === "admin" && (
+          {canEdit && (
             <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="size-4" /> Edit</Button>
-              {emp.id !== me.id && (
+              <Button variant="secondary" onClick={() => setEditing(true)}>
+                <Pencil className="size-4" /> {isMe ? "Edit profile" : "Edit"}
+              </Button>
+              {role === "admin" && !isMe && (
                 <Button variant="secondary" onClick={toggleActive}>
                   {emp.status === "active" ? <><UserX className="size-4" /> Deactivate</> : <><UserCheck className="size-4" /> Reactivate</>}
                 </Button>
@@ -86,20 +96,20 @@ export function ProfileView() {
             <CardBody className="space-y-3">
               <Row icon={<Mail className="size-4" />} label="Email" value={emp.email} />
               {canSeePrivate && <Row icon={<Phone className="size-4" />} label="Phone" value={emp.phone || "—"} />}
-              <Row icon={<MapPin className="size-4" />} label="Location" value={emp.location} />
-              <Row icon={<Briefcase className="size-4" />} label="Joined" value={`${formatDay(emp.joinDate, { day: "numeric", month: "short", year: "numeric" })} · ${tenure(emp.joinDate, now)}`} />
-              <Row icon={<Cake className="size-4" />} label="Birthday" value={formatDay(`2000-${emp.birthday}`, { day: "numeric", month: "long" })} />
+              <Row icon={<MapPin className="size-4" />} label="Location" value={emp.location || "—"} />
+              <Row icon={<Briefcase className="size-4" />} label="Joined" value={joinedLabel} />
+              <Row icon={<Cake className="size-4" />} label="Birthday" value={birthdayLabel} />
             </CardBody>
           </Card>
           <Card>
             <CardHeader title="Team" />
             <CardBody className="space-y-3">
               <p className="text-xs font-medium text-muted">Reports to</p>
-              {manager ? <PersonLink id={manager.id} name={manager.name} sub={manager.title} /> : <p className="text-muted">No manager</p>}
+              {manager ? <PersonLink id={manager.id} name={manager.name} sub={manager.title} src={manager.avatarUrl} /> : <p className="text-muted">No manager</p>}
               {reports.length > 0 && (
                 <>
                   <p className="pt-2 text-xs font-medium text-muted">Direct reports ({reports.length})</p>
-                  {reports.map((r) => <PersonLink key={r.id} id={r.id} name={r.name} sub={r.title} />)}
+                  {reports.map((r) => <PersonLink key={r.id} id={r.id} name={r.name} sub={r.title} src={r.avatarUrl} />)}
                 </>
               )}
             </CardBody>
@@ -132,10 +142,10 @@ function Row({ icon, label, value }: { icon: ReactNode; label: string; value: st
   );
 }
 
-function PersonLink({ id, name, sub }: { id: string; name: string; sub: string }) {
+function PersonLink({ id, name, sub, src }: { id: string; name: string; sub: string; src?: string | null }) {
   return (
     <Link href={`/app/people/${id}`} className="-mx-2 flex items-center gap-3 rounded-lg p-2 hover:bg-subtle">
-      <Avatar name={name} size="sm" />
+      <Avatar name={name} src={src} size="sm" />
       <span className="min-w-0">
         <span className="block truncate font-medium">{name}</span>
         <span className="block truncate text-xs text-muted">{sub}</span>

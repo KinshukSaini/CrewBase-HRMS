@@ -3,7 +3,10 @@
 import { Bell, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/components/auth/auth-provider";
 import { useDemo } from "@/components/demo-provider";
+import { Badge } from "@/components/ui/badge";
+import { buttonClass } from "@/components/ui/button";
 import { pendingApprovals } from "@/lib/logic";
 import { GlobalSearch } from "./global-search";
 import { SidebarContent } from "./sidebar";
@@ -11,6 +14,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function Topbar() {
   const [open, setOpen] = useState(false);
+  const { user, isDemo } = useAuth();
   const pending = pendingApprovals(useDemo()).length;
   return (
     <>
@@ -19,7 +23,17 @@ export function Topbar() {
           <Menu className="size-5" />
         </button>
         <GlobalSearch />
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-2">
+          {!user && isDemo && (
+            <>
+              <span className="hidden sm:inline-flex">
+                <Badge tone="neutral">Demo mode</Badge>
+              </span>
+              <Link href="/login" className={buttonClass("secondary", "sm")}>
+                Sign in
+              </Link>
+            </>
+          )}
           <ThemeToggle />
           <Link
             href="/app/leave"

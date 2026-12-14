@@ -105,7 +105,7 @@ export function PeopleView() {
                     <tr key={e.id} className="relative transition-colors duration-150 hover:bg-subtle/60">
                       <td className="px-4 py-3">
                         <Link href={`/app/people/${e.id}`} className="flex items-center gap-3 after:absolute after:inset-0">
-                          <Avatar name={e.name} />
+                          <Avatar name={e.name} src={e.avatarUrl} />
                           <div className="min-w-0">
                             <p className="font-medium">{e.name}</p>
                             <p className="truncate text-xs text-muted">{e.title} · {e.code}</p>
@@ -114,7 +114,7 @@ export function PeopleView() {
                       </td>
                       <td className="hidden px-4 py-3 md:table-cell">{e.department}</td>
                       <td className="hidden px-4 py-3 text-muted lg:table-cell">{employeeById(state, e.managerId)?.name ?? "—"}</td>
-                      <td className="hidden px-4 py-3 text-muted tabular-nums lg:table-cell">{formatDay(e.joinDate, { day: "2-digit", month: "short", year: "numeric" })}</td>
+                      <td className="hidden px-4 py-3 text-muted tabular-nums lg:table-cell">{e.joinDate ? formatDay(e.joinDate, { day: "2-digit", month: "short", year: "numeric" }) : "—"}</td>
                       <td className="px-4 py-3">{st ? <Badge tone={st.tone} dot>{st.label}</Badge> : <Badge>Inactive</Badge>}</td>
                     </tr>
                   );

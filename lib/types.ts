@@ -17,6 +17,7 @@ export type Employee = {
   joinDate: string;
   birthday: string; // "MM-DD"
   status: EmployeeStatus;
+  avatarUrl?: string | null;
 };
 
 export type AttendanceRecord = {

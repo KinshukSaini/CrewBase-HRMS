@@ -72,7 +72,7 @@ export function GlobalSearch() {
                 onMouseEnter={() => setActive(i)}
                 className={cn("flex w-full items-center gap-3 px-3 py-2 text-left", i === active && "bg-subtle")}
               >
-                <Avatar name={e.name} size="sm" />
+                <Avatar name={e.name} src={e.avatarUrl} size="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{e.name}</span>
                   <span className="block truncate text-xs text-muted">{e.title} · {e.department}</span>

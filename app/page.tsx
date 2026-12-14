@@ -19,7 +19,7 @@ export default function LandingPage() {
         <Logo href="/" />
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/app" className={buttonClass("secondary", "sm")}>Sign in</Link>
+          <Link href="/login" className={buttonClass("secondary", "sm")}>Sign in</Link>
         </div>
       </header>
 
@@ -32,8 +32,8 @@ export default function LandingPage() {
           People, attendance and leave for startups and growing businesses. Set up in an afternoon, not a quarter.
         </p>
         <div className="mt-8 flex justify-center gap-3">
-          <Link href="/app" className={buttonClass()}>Start free trial</Link>
-          <Link href="/app" className={buttonClass("secondary")}>See the demo</Link>
+          <Link href="/login" className={buttonClass()}>Start free trial</Link>
+          <Link href="/demo" className={buttonClass("secondary")}>See the demo</Link>
         </div>
         <p className="mt-3 text-xs text-muted">Free for up to 10 employees · No card needed</p>
       </section>

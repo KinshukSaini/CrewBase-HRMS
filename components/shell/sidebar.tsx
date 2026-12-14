@@ -1,7 +1,9 @@
 "use client";
 
+import { LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/auth-provider";
 import { useDemo, useMe } from "@/components/demo-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { pendingApprovals } from "@/lib/logic";
@@ -14,7 +16,10 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const state = useDemo();
   const { me, role } = useMe();
+  const { user, signingOut, signOut } = useAuth();
   const pending = pendingApprovals(state).length;
+  const displayName = user?.name ?? me.name;
+  const displaySubtitle = user?.email || me.title;
 
   return (
     <div className="flex h-full flex-col">
@@ -52,13 +57,37 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       <div className="border-t border-border p-3">
         <RoleSwitcher />
-        <Link href={`/app/people/${me.id}`} onClick={onNavigate} className="mt-2 flex items-center gap-3 rounded-lg p-2 hover:bg-subtle">
-          <Avatar name={me.name} size="sm" />
-          <div className="min-w-0">
-            <p className="truncate font-medium">{me.name}</p>
-            <p className="truncate text-xs text-muted">{me.title}</p>
-          </div>
-        </Link>
+        <div className="mt-2 flex items-center gap-2 rounded-lg p-2">
+          <Link href={`/app/people/${me.id}`} onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:opacity-85">
+            <Avatar name={displayName} src={me.avatarUrl ?? user?.avatarUrl} size="sm" />
+            <div className="min-w-0">
+              <p className="truncate font-medium">{displayName}</p>
+              <p className="truncate text-xs text-muted">{displaySubtitle}</p>
+            </div>
+          </Link>
+          {user ? (
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={signingOut}
+              title="Sign out"
+              aria-label="Sign out"
+              className="rounded-lg p-1.5 text-muted hover:bg-subtle hover:text-foreground disabled:opacity-50"
+            >
+              <LogOut className="size-4" />
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              onClick={onNavigate}
+              title="Sign in with Google"
+              aria-label="Sign in with Google"
+              className="rounded-lg p-1.5 text-muted hover:bg-subtle hover:text-foreground"
+            >
+              <LogIn className="size-4" />
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );
