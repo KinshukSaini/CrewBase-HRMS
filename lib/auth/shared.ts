@@ -60,5 +60,7 @@ export function sanitizeNextPath(raw: string | null | undefined, fallback = "/ap
   if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
     return fallback;
   }
+  // URL parsers silently drop tabs and newlines, so "/<tab>/evil.com" would become "//evil.com".
+  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return fallback;
   return trimmed;
 }

@@ -31,7 +31,7 @@ Screens only talk to `useDemo()` and the functions in `lib/actions.ts`. Moving t
 npm install
 npm run dev
 ```
-Open http://localhost:3000.
+Open http://localhost:3000. Run the tests with `npm test`.
 
 ## Docs
 - `docs/REQUIREMENTS.md`: functional and non-functional requirements

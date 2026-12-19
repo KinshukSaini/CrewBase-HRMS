@@ -16,6 +16,7 @@ Full product context: `docs/PRD.md` and `docs/REQUIREMENTS.md`. Visual rules: `d
 - Dev: `npm run dev`
 - Lint: `npm run lint`
 - Typecheck: `npx tsc --noEmit`
+- Test: `npm test` (Vitest, files in `tests/`)
 - Build: `npm run build`
 
 ## Folder structure
@@ -44,7 +45,8 @@ docs/                PRD, REQUIREMENTS, DESIGN
 
 ## Workflow
 - Plan first for anything bigger than one file.
-- Before "done": lint, typecheck, build.
+- Before "done": lint, typecheck, test, build.
+- Fixing a bug: add a failing test first, then fix it.
 - Never print, log or commit secrets.
 
 ## Security rules
