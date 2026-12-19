@@ -12,6 +12,7 @@ People, attendance and leave management for startups and small businesses (10–
 - **Approve or reject** as a manager (direct reports) or admin (everyone); balances, badges and dashboards update instantly.
 - **People directory**: search, department filters, add and edit employees with validation, deactivate, profile pages with reporting lines, leave balances and an attendance calendar.
 - **Monthly attendance register**: the whole team's month as a grid, exportable to CSV for payroll.
+- **Hiring assistant**: add resumes (PDF, Word or pasted text), then chat with an AI to shortlist for a role. It ranks candidates with a score, matched and missing requirements, and a quote from the resume (checked against the resume text). Candidate names are never sent to the AI, and it never decides for you. Runs on Groq (`openai/gpt-oss-20b`); needs `GROQ_API_KEY` on the server (see `.env.example`).
 - **Settings**: company name, shift timings, grace period, working days, leave quotas and the holiday calendar.
 - **Global search** (Ctrl K), light and dark themes, works on mobile.
 

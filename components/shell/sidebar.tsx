@@ -32,7 +32,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <nav className="flex-1 space-y-0.5 px-3" aria-label="Main">
         {navItems
-          .filter((item) => !("adminOnly" in item) || role === "admin")
+          .filter((item) => (!("adminOnly" in item) || role === "admin") && (!("staffOnly" in item) || role !== "employee"))
           .map(({ href, label, icon: Icon, ...rest }) => {
             const active = href === "/app" ? pathname === "/app" : pathname.startsWith(href);
             return (
