@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isDemoEnabled } from "@/lib/auth/demo";
 import { DEMO_COOKIE, sanitizeNextPath } from "@/lib/auth/shared";
 import { getSupabaseEnv } from "./env";
 
@@ -15,7 +16,7 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const env = getSupabaseEnv();
   const { pathname, search } = request.nextUrl;
-  const isDemo = request.cookies.get(DEMO_COOKIE)?.value === "1";
+  const isDemo = isDemoEnabled() && request.cookies.get(DEMO_COOKIE)?.value === "1";
 
   let isAuthenticated = false;
 

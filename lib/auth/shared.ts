@@ -1,4 +1,8 @@
+import type { Role } from "@/lib/types";
+
 export const DEMO_COOKIE = "crewbase_demo";
+
+export const ROLES: Role[] = ["admin", "manager", "employee"];
 
 export const DEPARTMENTS = [
   "Engineering",
@@ -28,6 +32,8 @@ export type AuthUser = ProfileFields & {
   email: string;
   avatarUrl: string | null;
   profileCompleted: boolean;
+  /** Comes from Supabase app_metadata, which signed-in users cannot edit. Defaults to the least-privileged role. */
+  role: Role;
 };
 
 export type ProfileErrors = Partial<Record<keyof ProfileFields, string>>;

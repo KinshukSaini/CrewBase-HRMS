@@ -6,6 +6,7 @@ import { Logo } from "@/components/shell/logo";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { Card, CardBody } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isDemoEnabled } from "@/lib/auth/demo";
 import { sanitizeNextPath } from "@/lib/auth/shared";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getAuthUser } from "@/lib/supabase/server";
@@ -29,6 +30,7 @@ async function LoginGate({ searchParams }: LoginPageProps) {
       nextPath={nextPath}
       initialError={params.error}
       isConfigured={isSupabaseConfigured()}
+      demoEnabled={isDemoEnabled()}
     />
   );
 }

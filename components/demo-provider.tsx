@@ -5,6 +5,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { employeeById } from "@/lib/logic";
+import { DEMO_USERS } from "@/lib/seed";
 import { useDemoState } from "@/lib/store";
 import type { DemoState } from "@/lib/types";
 
@@ -16,10 +17,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
   const state = useMemo(() => {
     if (!rawState || !user) return rawState;
+    // A signed-in user's role comes from the server (app_metadata), never from the browser-side demo switcher.
+    const session = { role: user.role, userId: DEMO_USERS[user.role] };
     return {
       ...rawState,
+      session,
       employees: rawState.employees.map((emp) =>
-        emp.id === rawState.session.userId
+        emp.id === session.userId
           ? {
               ...emp,
               name: user.name,

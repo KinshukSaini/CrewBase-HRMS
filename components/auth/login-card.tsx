@@ -13,6 +13,7 @@ type LoginCardProps = {
   nextPath: string;
   initialError?: string;
   isConfigured: boolean;
+  demoEnabled: boolean;
 };
 
 function GoogleIcon() {
@@ -38,7 +39,7 @@ function GoogleIcon() {
   );
 }
 
-export function LoginCard({ nextPath, initialError, isConfigured }: LoginCardProps) {
+export function LoginCard({ nextPath, initialError, isConfigured, demoEnabled }: LoginCardProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
 
@@ -107,19 +108,23 @@ export function LoginCard({ nextPath, initialError, isConfigured }: LoginCardPro
             {loading ? "Redirecting to Google..." : "Continue with Google"}
           </Button>
 
-          <div className="relative py-1">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-surface px-2 text-muted">or</span>
-            </div>
-          </div>
+          {demoEnabled && (
+            <>
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="bg-surface px-2 text-muted">or</span>
+                </div>
+              </div>
 
-          <Link href="/demo" className={cn(buttonClass("secondary"), "w-full")}>
-            Preview demo workspace
-            <ArrowRight className="size-4" />
-          </Link>
+              <Link href="/demo" className={cn(buttonClass("secondary"), "w-full")}>
+                Preview demo workspace
+                <ArrowRight className="size-4" />
+              </Link>
+            </>
+          )}
         </div>
 
         <p className="mt-5 text-center text-xs text-muted">

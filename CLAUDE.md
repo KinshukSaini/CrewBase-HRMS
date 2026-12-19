@@ -47,5 +47,12 @@ docs/                PRD, REQUIREMENTS, DESIGN
 - Before "done": lint, typecheck, build.
 - Never print, log or commit secrets.
 
+## Security rules
+- Roles and permissions come from `app_metadata` (or a database table with RLS), never from `user_metadata` or the browser-side demo switcher.
+- The demo cookie never authorises access to real server data. `DEMO_MODE=off` must close all demo entry points.
+- Treat everything read from `user_metadata` as untrusted input (see `toAuthUser`).
+- Details and the pre-launch checklist: `docs/SECURITY.md`.
+
 ## Lessons learned
-- 
+- Auth now exists (Supabase, Google sign-in). Demo data is still browser-only until the database step.
+

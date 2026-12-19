@@ -38,10 +38,24 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const profile = parseProfileBody(body);
-  if (!profile) {
+  const submitted = parseProfileBody(body);
+  if (!submitted) {
     return NextResponse.json({ error: "Invalid profile fields." }, { status: 400 });
   }
+
+  // Once onboarding is done, title, department, manager and joining date belong to HR: non-admins keep
+  // their current values whatever the request says. (First-time onboarding may set them.)
+  const current = toAuthUser(authData.user);
+  const hrOwned = current.profileCompleted && current.role !== "admin";
+  const profile: ProfileFields = hrOwned
+    ? {
+        ...submitted,
+        title: current.title,
+        department: current.department,
+        managerId: current.managerId,
+        joinDate: current.joinDate,
+      }
+    : submitted;
 
   const errors = validateProfileFields(profile);
   if (Object.keys(errors).length > 0) {

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import type { AuthUser } from "@/lib/auth/shared";
+import { DEPARTMENTS, ROLES, type AuthUser } from "@/lib/auth/shared";
 import { getSupabaseEnv } from "./env";
 
 /** Server Supabase client wired to Next.js request cookies. Returns null if env vars are unset. */
@@ -29,9 +29,24 @@ export async function createClient() {
   });
 }
 
-function readString(meta: Record<string, unknown> | undefined, key: string): string {
+/**
+ * user_metadata can be edited by the signed-in user straight from the browser, so every value read from it
+ * is treated as untrusted: trimmed, length-capped and format-checked before the app uses it.
+ */
+function readString(meta: Record<string, unknown> | undefined, key: string, max = 120): string {
   const val = meta?.[key];
-  return typeof val === "string" ? val.trim() : "";
+  return typeof val === "string" ? val.trim().slice(0, max) : "";
+}
+
+function readMatching(meta: Record<string, unknown> | undefined, key: string, pattern: RegExp): string {
+  const val = readString(meta, key, 40);
+  return pattern.test(val) ? val : "";
+}
+
+/** app_metadata can only be changed with the service role or in the Supabase dashboard, never by the user. */
+function readRole(user: User): AuthUser["role"] {
+  const role = (user.app_metadata as Record<string, unknown> | undefined)?.role;
+  return ROLES.find((r) => r === role) ?? "employee";
 }
 
 export function toAuthUser(user: User): AuthUser {
@@ -46,7 +61,8 @@ export function toAuthUser(user: User): AuthUser {
     readString(meta, "avatar_url") ||
     readString(meta, "picture") ||
     null;
-  const managerId = readString(meta, "crewbase_manager_id") || null;
+  const managerId = readMatching(meta, "crewbase_manager_id", /^[\w-]{1,40}$/) || null;
+  const department = readString(meta, "crewbase_department", 40);
 
   return {
     id: user.id,
@@ -55,12 +71,13 @@ export function toAuthUser(user: User): AuthUser {
     avatarUrl,
     phone: readString(meta, "crewbase_phone"),
     title: readString(meta, "crewbase_title"),
-    department: readString(meta, "crewbase_department"),
+    department: (DEPARTMENTS as readonly string[]).includes(department) ? department : "",
     location: readString(meta, "crewbase_location"),
-    joinDate: readString(meta, "crewbase_join_date"),
-    birthday: readString(meta, "crewbase_birthday"),
+    joinDate: readMatching(meta, "crewbase_join_date", /^\d{4}-\d{2}-\d{2}$/),
+    birthday: readMatching(meta, "crewbase_birthday", /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/),
     managerId,
-    profileCompleted: Boolean(meta?.crewbase_profile_completed),
+    profileCompleted: meta?.crewbase_profile_completed === true,
+    role: readRole(user),
   };
 }
 

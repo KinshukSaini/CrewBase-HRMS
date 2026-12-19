@@ -61,6 +61,9 @@ function EmployeeForm({ employee, onDone }: { employee?: Employee; onDone: () =>
   const { user, updateProfile } = useAuth();
   const toast = useToast();
   const isSelfGoogleProfile = Boolean(user && employee && employee.id === me.id);
+  // HR owns job details once onboarding is done (the server enforces this too).
+  const hrLocked = isSelfGoogleProfile && user?.profileCompleted === true && user.role !== "admin";
+  const hrHint = hrLocked ? "Set by HR" : undefined;
 
   const [form, setForm] = useState<EmployeeInput>(() =>
     employee ? { ...employee, location: employee.location === "—" ? "" : employee.location } : blank(),
@@ -161,14 +164,14 @@ function EmployeeForm({ employee, onDone }: { employee?: Employee; onDone: () =>
             className={isSelfGoogleProfile ? "opacity-70" : undefined}
           />
         </Field>
-        <Field label="Job title" error={errors.title}>
-          <Input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Frontend Engineer" />
+        <Field label="Job title" error={errors.title} hint={hrHint}>
+          <Input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Frontend Engineer" disabled={hrLocked} />
         </Field>
         <Field label="Phone">
           <Input type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+91 98xxxxxxx" />
         </Field>
-        <Field label="Department" error={errors.department}>
-          <Select value={form.department} onChange={(e) => set("department", e.target.value)}>
+        <Field label="Department" error={errors.department} hint={hrHint}>
+          <Select value={form.department} onChange={(e) => set("department", e.target.value)} disabled={hrLocked}>
             {departmentOptions.map((d) => (
               <option key={d} value={d}>
                 {d}
@@ -183,8 +186,8 @@ function EmployeeForm({ employee, onDone }: { employee?: Employee; onDone: () =>
             placeholder="Bengaluru or Remote"
           />
         </Field>
-        <Field label="Reports to">
-          <Select value={form.managerId ?? ""} onChange={(e) => set("managerId", e.target.value || null)}>
+        <Field label="Reports to" hint={hrHint}>
+          <Select value={form.managerId ?? ""} onChange={(e) => set("managerId", e.target.value || null)} disabled={hrLocked}>
             <option value="">No manager</option>
             {managers.map((m) => (
               <option key={m.id} value={m.id}>
@@ -193,8 +196,8 @@ function EmployeeForm({ employee, onDone }: { employee?: Employee; onDone: () =>
             ))}
           </Select>
         </Field>
-        <Field label="Joining date" error={errors.joinDate}>
-          <Input type="date" value={form.joinDate} onChange={(e) => set("joinDate", e.target.value)} />
+        <Field label="Joining date" error={errors.joinDate} hint={hrHint}>
+          <Input type="date" value={form.joinDate} onChange={(e) => set("joinDate", e.target.value)} disabled={hrLocked} />
         </Field>
         <div className="sm:col-span-2">
           <Field label="Birthday" error={errors.birthday}>

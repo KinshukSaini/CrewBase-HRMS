@@ -7,13 +7,14 @@ import { DemoProvider } from "@/components/demo-provider";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isDemoEnabled } from "@/lib/auth/demo";
 import { DEMO_COOKIE } from "@/lib/auth/shared";
 import { getAuthUser } from "@/lib/supabase/server";
 
 async function AppAuthShell({ children }: { children: React.ReactNode }) {
   await connection();
   const [user, cookieStore] = await Promise.all([getAuthUser(), cookies()]);
-  const isDemo = cookieStore.get(DEMO_COOKIE)?.value === "1";
+  const isDemo = isDemoEnabled() && cookieStore.get(DEMO_COOKIE)?.value === "1";
 
   if (!user && !isDemo) {
     redirect("/login");
