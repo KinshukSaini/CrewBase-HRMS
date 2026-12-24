@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Quote, X } from "lucide-react";
+import { Check, Minus, Quote, X } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,11 +38,16 @@ export function ShortlistCard({ rank, candidate, item, onOpen }: { rank: number;
         <div className={cn("h-1.5 rounded-full transition-all duration-150", ui.bar)} style={{ width: `${item.score}%` }} />
       </div>
 
-      {(item.matched.length > 0 || item.missing.length > 0) && (
+      {item.matched.length + item.partial.length + item.missing.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {item.matched.map((m) => (
             <span key={`m-${m}`} className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs text-success">
               <Check className="size-3" /> {m}
+            </span>
+          ))}
+          {item.partial.map((m) => (
+            <span key={`p-${m}`} className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning">
+              <Minus className="size-3" /> {m} (partly)
             </span>
           ))}
           {item.missing.map((m) => (

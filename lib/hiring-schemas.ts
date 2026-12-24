@@ -25,27 +25,34 @@ export const PROFILE_SCHEMA = {
   },
 };
 
+// "requirements" comes first so the marks are written against a fixed list. There is no score: lib/hiring-score.ts works it out.
 export const CHAT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["answer", "ranked"],
+  required: ["requirements", "assessments", "answer"],
   properties: {
-    answer: { type: "string" },
-    ranked: {
+    requirements: {
       type: "array",
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["id", "score", "verdict", "matched", "missing", "evidence"],
+        required: ["label", "skill", "minYears", "optional"],
+        properties: { label: { type: "string" }, skill: { type: "string" }, minYears: { type: "number" }, optional: { type: "boolean" } },
+      },
+    },
+    assessments: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "marks", "evidence"],
         properties: {
           id: { type: "string" },
-          score: { type: "integer" },
-          verdict: { type: "string", enum: ["strong", "possible", "weak"] },
-          matched: strings,
-          missing: strings,
-          evidence: { type: "string" },
+          marks: { type: "array", items: { type: "string", enum: ["met", "partial", "no"] } },
+          evidence: { type: "integer" },
         },
       },
     },
+    answer: { type: "string" },
   },
 };

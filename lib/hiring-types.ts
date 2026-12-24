@@ -21,11 +21,27 @@ export type Candidate = {
 
 export type Verdict = "strong" | "possible" | "weak";
 
+/** One thing the manager asked for, as understood by the AI. */
+export type Requirement = {
+  label: string;
+  /** A single named skill or tool, or "" when the requirement isn't one. */
+  skill: string;
+  /** Total years of experience asked for, or 0. */
+  minYears: number;
+  must: boolean;
+};
+
+export type Mark = "met" | "partial" | "no";
+
+/** The AI's marks for one candidate, in the same order as the requirements. evidence is a highlight's index, or -1. */
+export type Assessment = { id: string; marks: Mark[]; evidence: number };
+
 export type RankedCandidate = {
   id: string;
   score: number;
   verdict: Verdict;
   matched: string[];
+  partial: string[];
   missing: string[];
   evidence: string;
 };

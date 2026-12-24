@@ -40,7 +40,7 @@ Product docs: `docs/PRD.md` (scope), `docs/REQUIREMENTS.md` (functional + non-fu
 - **Hiring** (Admin/Manager only): 12 fictional candidates; add resumes as PDF, Word, text or pasted text; chat to shortlist.
   Resumes are condensed once into short profiles so 25 candidates fit Groq's free limit. Answers show a score, matched and missing
   requirements, and a quote checked against the resume. Candidate names (full, first and surname) are hidden from the AI.
-- **Tests**: `npm test` runs 49 tests in `tests/` (leave, attendance, permissions, hiring, auth). They catch 8 deliberately
+- **Tests**: `npm test` runs 64 tests in `tests/` (leave, attendance, permissions, hiring, auth). They catch 8 deliberately
   broken rules. Not covered: screens, real Google sign-in, AI ranking quality.
 
 ## How the code is organised
@@ -49,7 +49,7 @@ Product docs: `docs/PRD.md` (scope), `docs/REQUIREMENTS.md` (functional + non-fu
 - Signed-in users: role comes from Supabase **`app_metadata.role`** (users can't edit it); default `employee`. Profile fields
   live in `user_metadata` (user-editable, so treated as untrusted).
 - Hiring: browser → `/api/hiring/parse` and `/api/hiring/chat` (`app/api/hiring/`) → `lib/groq.ts`. Guarded by
-  `lib/hiring-guard.ts` (signed-in staff or demo session, per-IP rate limit). AI output is checked in `lib/hiring-validate.ts`.
+  `lib/hiring-guard.ts` (signed-in staff or demo session, per-IP rate limit). AI output is checked in `lib/hiring-validate.ts` and scored in `lib/hiring-score.ts`.
 
 ## Settings (names only; values are never written down)
 | Variable | Where it's set now | Purpose |
@@ -85,9 +85,9 @@ GitHub is **not** connected to Vercel yet, so pushing does not deploy; deploys a
 - Work on a branch, merge into `main` only when asked; commits end with a `Co-Authored-By` line.
 
 ## Known problems
-- **AI ranking is unreliable**: in live tests it left out a strong candidate (Rahul, 9 yrs, Node.js + AWS), over-scored one with
-  no Node.js, and scores change between runs. Proposed fix: have the AI mark each requirement as met/not met per candidate and
-  compute the score in code.
+- **AI ranking: fixed and tried against the live AI (22 Dec), not yet deployed.** The AI now only lists requirements and marks each candidate
+  met / partly / no; `lib/hiring-score.ts` works out the score for every candidate and checks listed skills and total years
+  itself. Marks for softer requirements (e.g. "fintech background") still come from the AI and can vary.
 - **No real database**: demo data is per browser; signed-in users are layered onto demo employees.
 - **Profile data in `user_metadata`** can be edited by a determined user; move to a Postgres table with row-level security
   (SQL sketch in `docs/SECURITY.md`).
@@ -96,7 +96,7 @@ GitHub is **not** connected to Vercel yet, so pushing does not deploy; deploys a
 
 ## Next steps (suggested order)
 1. Rotate the Groq key if needed (see above).
-2. Make the hiring ranking reliable (fix above), before the interview if possible.
+2. Merge and deploy the hiring ranking fix.
 3. Add Supabase keys to Vercel (and `NEXT_PUBLIC_SITE_URL`) so Google sign-in works live.
 4. Connect the GitHub repo to Vercel for automatic deploys.
 5. Real database for employees, attendance and leave (Supabase Postgres with row-level security); then turn `DEMO_MODE` off

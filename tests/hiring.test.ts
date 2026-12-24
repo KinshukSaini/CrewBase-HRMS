@@ -34,26 +34,42 @@ describe("hiding names from the AI", () => {
   });
 });
 
-describe("checking the AI's ranking", () => {
-  const ids = new Set(["c1", "c2"]);
-  const item = (over: object) => ({ id: "c1", score: 80, verdict: "strong", matched: [], missing: [], evidence: "", ...over });
-  const ranked = (...items: unknown[]) => sanitizeReply({ answer: "ok", ranked: items }, ids)?.ranked;
+describe("checking the AI's marks", () => {
+  const scored = candidates.slice(0, 2).map(({ id, profile }) => ({ id, profile }));
+  const req = (label: string, over: object = {}) => ({ label, skill: "", minYears: 0, optional: false, ...over });
+  const reply = (requirements: unknown[], assessments: unknown[]) => sanitizeReply({ requirements, assessments, answer: "" }, scored);
 
-  it("drops invented and repeated candidates", () => {
-    expect(ranked(item({}), item({ id: "zz99" }), item({ score: 10 }))?.map((r) => r.id)).toEqual(["c1"]);
-  });
-  it("accepts ids written in brackets and sorts best first", () => {
-    expect(ranked(item({ score: 40 }), item({ id: "[c2]", score: 90 }))?.map((r) => r.id)).toEqual(["c2", "c1"]);
-  });
-  it("keeps scores between 0 and 100 and replaces unknown verdicts", () => {
-    expect(ranked(item({ score: 400, verdict: "hire now" }), item({ id: "c2", score: "high" }))).toMatchObject([
-      { score: 100, verdict: "possible" },
-      { score: 0 },
+  it("ignores invented and repeated candidates, and accepts ids in brackets", () => {
+    const r = reply([req("Leadership")], [
+      { id: "[c1]", marks: ["met"], evidence: 0 }, { id: "c1", marks: ["no"], evidence: 0 }, { id: "zz99", marks: ["met"], evidence: 0 },
     ]);
+    expect(r?.ranked).toMatchObject([{ id: "c1", score: 100 }]);
   });
-  it("rejects replies without an answer", () => {
-    expect(sanitizeReply(null, ids)).toBeNull();
-    expect(sanitizeReply({ answer: "  ", ranked: [] }, ids)).toBeNull();
+  it("keeps marks lined up when a requirement is blank or repeated", () => {
+    const r = reply([req(""), req("Leadership"), req("leadership"), req("Fintech")], [{ id: "c1", marks: ["no", "met", "no", "met"], evidence: 0 }]);
+    expect(r?.ranked[0]).toMatchObject({ id: "c1", matched: ["Leadership", "Fintech"], missing: [] });
+  });
+  it("treats unknown or absent marks as not met", () => {
+    expect(reply([req("A"), req("B")], [{ id: "c1", marks: ["definitely"] }])?.ranked[0]).toMatchObject({ score: 0, missing: ["A", "B"] });
+  });
+  it("treats everything as a must-have when the AI marks it all optional", () => {
+    const all = reply([req("A", { optional: true }), req("B", { optional: true })], [{ id: "c1", marks: ["met", "no"], evidence: 0 }]);
+    expect(all?.answer).toContain("must have A, B");
+    const some = reply([req("A"), req("B", { optional: true })], [{ id: "c1", marks: ["met", "no"], evidence: 0 }]);
+    expect(some?.answer).toContain("must have A; nice to have B");
+  });
+  it("labels a years requirement as total experience", () => {
+    expect(reply([req("3+ years of Node.js", { skill: "Node.js", minYears: 3 })], [])?.ranked[0].matched).toEqual(["3+ years of experience"]);
+  });
+  it("writes the ranking text from the scores, not from the AI", () => {
+    const r = sanitizeReply({ requirements: [req("Leadership")], assessments: [{ id: "c2", marks: ["met"], evidence: 0 }], answer: "[c1] is best" }, scored);
+    expect(r?.answer).toContain("Best matches: [c2] (100).");
+    expect(r?.answer).not.toContain("[c1]");
+  });
+  it("passes on plain answers and rejects empty ones", () => {
+    expect(sanitizeReply({ requirements: [], assessments: [], answer: "Yes." }, scored)).toEqual({ answer: "Yes.", ranked: [] });
+    expect(sanitizeReply(null, scored)).toBeNull();
+    expect(reply([], [])).toBeNull();
   });
 });
 

@@ -1,6 +1,7 @@
 // The AI's JSON is checked here before the app trusts it: types, ranges, lengths and known candidate ids.
+import { rankingAnswer, scoreCandidates, type ScoredProfile } from "./hiring-score";
 import { isQuoted } from "./hiring-text";
-import type { ChatReply, Profile, RankedCandidate, Verdict } from "./hiring-types";
+import type { Assessment, ChatReply, Mark, Profile, Requirement } from "./hiring-types";
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const list = (v: unknown, count: number, max: number) =>
@@ -35,32 +36,45 @@ export function sanitizeParsed(raw: unknown, resumeText: string): { name: string
   };
 }
 
-const VERDICTS: Verdict[] = ["strong", "possible", "weak"];
+const MARKS: Mark[] = ["met", "partial", "no"];
+export const MAX_REQUIREMENTS = 6;
 
-/** Drops anything about candidates the AI invented (unknown ids) and clamps scores. */
-export function sanitizeReply(raw: unknown, validIds: Set<string>): ChatReply | null {
+const objects = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === "object");
+
+/** Keeps every item's position, so marks still line up with their requirement. */
+function readRequirement(x: Record<string, unknown>): Requirement {
+  const minYears = Math.round(num(x.minYears, 0, 40) * 2) / 2;
+  // The years check looks at total experience only, so the label must not claim more than that.
+  if (minYears > 0) return { label: `${minYears}+ years of experience`, skill: "", minYears, must: x.optional !== true };
+  return { label: str(x.label, 60) || str(x.skill, 40), skill: str(x.skill, 40), minYears: 0, must: x.optional !== true };
+}
+
+function readAssessments(v: unknown): Assessment[] {
+  const seen = new Set<string>();
+  return objects(v).flatMap((x) => {
+    const id = str(x.id, 40).replace(/[[\]]/g, "");
+    if (!id || seen.has(id)) return [];
+    seen.add(id);
+    const marks = (Array.isArray(x.marks) ? x.marks : []).map((m) => MARKS.find((k) => k === m) ?? "no");
+    return [{ id, marks, evidence: typeof x.evidence === "number" ? x.evidence : -1 }];
+  });
+}
+
+/** Turns the AI's marks into a ranking. Candidates it invented are ignored; ones it skipped are still scored. */
+export function sanitizeReply(raw: unknown, pool: ScoredProfile[]): ChatReply | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  const answer = str(r.answer, 1500);
-  if (!answer) return null;
-  const seen = new Set<string>();
-  const ranked: RankedCandidate[] = [];
-  for (const item of Array.isArray(r.ranked) ? r.ranked : []) {
-    if (!item || typeof item !== "object") continue;
-    const x = item as Record<string, unknown>;
-    const id = str(x.id, 40).replace(/[[\]]/g, "");
-    if (!validIds.has(id) || seen.has(id)) continue;
-    seen.add(id);
-    const verdict = VERDICTS.find((v) => v === x.verdict) ?? "possible";
-    ranked.push({
-      id,
-      score: Math.round(num(x.score, 0, 100)),
-      verdict,
-      matched: list(x.matched, 6, 60),
-      missing: list(x.missing, 6, 60),
-      evidence: str(x.evidence, 220),
-    });
+  const all = objects(r.requirements).slice(0, MAX_REQUIREMENTS).map(readRequirement);
+  // Blank or repeated requirements are dropped along with their marks.
+  const keep = all.map((q, i) => Boolean(q.label) && all.findIndex((o) => o.label.toLowerCase() === q.label.toLowerCase()) === i);
+  const kept = all.filter((_, i) => keep[i]);
+  // "All optional" is the AI misreading a plain request, so treat them all as must-haves.
+  const requirements = kept.some((q) => q.must) ? kept : kept.map((q) => ({ ...q, must: true }));
+  if (requirements.length > 0) {
+    const assessments = readAssessments(r.assessments).map((a) => ({ ...a, marks: a.marks.filter((_, i) => keep[i]) }));
+    const ranked = scoreCandidates(requirements, assessments, pool);
+    return { answer: rankingAnswer(requirements, ranked, pool.length), ranked };
   }
-  ranked.sort((a, b) => b.score - a.score);
-  return { answer, ranked: ranked.slice(0, 8) };
+  const answer = str(r.answer, 1500);
+  return answer ? { answer, ranked: [] } : null;
 }

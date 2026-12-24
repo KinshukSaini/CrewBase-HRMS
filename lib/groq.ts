@@ -30,7 +30,7 @@ export async function groqJson(opts: {
       body: JSON.stringify({
         model: GROQ_MODEL,
         messages: opts.messages,
-        temperature: 0.2,
+        temperature: 0,
         max_completion_tokens: opts.maxTokens,
         ...(withReasoningEffort ? { reasoning_effort: "low" } : {}),
         response_format: { type: "json_schema", json_schema: { name: opts.schemaName, strict: true, schema: opts.schema } },
