@@ -1,10 +1,11 @@
 "use client";
 
-import { LogIn, LogOut } from "lucide-react";
+import { CircleHelp, LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useDemo, useMe } from "@/components/demo-provider";
+import { useStartTour } from "@/components/tour/tour-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { pendingApprovals } from "@/lib/logic";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const state = useDemo();
   const { me, role } = useMe();
   const { user, signingOut, signOut } = useAuth();
+  const startTour = useStartTour();
   const pending = pendingApprovals(state).length;
   const displayName = user?.name ?? me.name;
   const displaySubtitle = user?.email || me.title;
@@ -55,6 +57,16 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
       </nav>
+      <div className="px-3 pb-3">
+        <button
+          type="button"
+          data-tour="tour"
+          onClick={() => { onNavigate?.(); startTour(); }}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 font-medium text-muted transition-colors duration-150 hover:bg-subtle hover:text-foreground"
+        >
+          <CircleHelp className="size-4" /> Take the tour
+        </button>
+      </div>
       <div className="border-t border-border p-3">
         <RoleSwitcher />
         <div className="mt-2 flex items-center gap-2 rounded-lg p-2">

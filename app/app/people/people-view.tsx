@@ -67,7 +67,7 @@ export function PeopleView() {
         }
       />
       <Card>
-        <div className="flex flex-col gap-3 border-b border-border p-4 md:flex-row md:items-center">
+        <div data-tour="people" className="flex flex-col gap-3 border-b border-border p-4 md:flex-row md:items-center">
           <Input className="md:w-72" icon={<Search className="size-4" />} placeholder="Search by name, title or ID" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Filter people" />
           <div className="flex flex-1 flex-wrap gap-1.5">
             {departments.map((d) => (

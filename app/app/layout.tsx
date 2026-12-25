@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { DemoProvider } from "@/components/demo-provider";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
+import { TourProvider } from "@/components/tour/tour-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isDemoEnabled } from "@/lib/auth/demo";
 import { DEMO_COOKIE } from "@/lib/auth/shared";
@@ -27,11 +28,13 @@ async function AppAuthShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider user={user} isDemo={isDemo}>
       <DemoProvider>
-        <Sidebar />
-        <div className="lg:pl-60">
-          <Topbar />
-          <main className="mx-auto max-w-6xl px-4 py-6 lg:px-6 lg:py-8">{children}</main>
-        </div>
+        <TourProvider>
+          <Sidebar />
+          <div className="lg:pl-60">
+            <Topbar />
+            <main className="mx-auto max-w-6xl px-4 py-6 lg:px-6 lg:py-8">{children}</main>
+          </div>
+        </TourProvider>
       </DemoProvider>
     </AuthProvider>
   );

@@ -79,7 +79,7 @@ export function ChatPanel({ candidates, onRanked, onOpen }: { candidates: Candid
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); void send(input); }} className="border-t border-border p-3">
+      <form data-tour="hiring" onSubmit={(e) => { e.preventDefault(); void send(input); }} className="border-t border-border p-3">
         <div className="flex gap-2">
           <input
             value={input}

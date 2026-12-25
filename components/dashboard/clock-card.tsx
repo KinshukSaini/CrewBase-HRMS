@@ -37,7 +37,7 @@ export function ClockCard() {
   const clock = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
   return (
-    <div className="flex flex-col justify-between rounded-xl bg-primary p-5 text-primary-foreground shadow-xs">
+    <div data-tour="clock" className="flex flex-col justify-between rounded-xl bg-primary p-5 text-primary-foreground shadow-xs">
       <div>
         <div className="flex items-center justify-between">
           <p className="text-primary-foreground/80">{rec ? (rec.clockOut ? "Day complete" : "Working") : "Today"}</p>

@@ -26,7 +26,7 @@ export function RoleSwitcher() {
     );
   }
   return (
-    <div>
+    <div data-tour="roles">
       <p className="mb-1.5 px-1 text-xs text-muted">View as</p>
       <div className="grid grid-cols-3 gap-1 rounded-lg bg-subtle p-1" role="radiogroup" aria-label="View as role">
         {roles.map((r) => (

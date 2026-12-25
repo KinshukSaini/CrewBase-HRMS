@@ -19,7 +19,7 @@ export function Topbar() {
   return (
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur lg:px-6">
-        <button className="rounded-lg p-2 hover:bg-subtle lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+        <button data-tour="menu" className="rounded-lg p-2 hover:bg-subtle lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
           <Menu className="size-5" />
         </button>
         <GlobalSearch />

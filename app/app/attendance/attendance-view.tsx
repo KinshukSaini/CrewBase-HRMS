@@ -39,7 +39,7 @@ export function AttendanceView() {
   return (
     <>
       <PageHeader title="Attendance" description={`Shift ${state.settings.shiftStart}–${state.settings.shiftEnd} · ${state.settings.graceMinutes} min grace`} />
-      {tabs.length > 1 && <Tabs tabs={tabs} value={active} onChange={setTab} />}
+      {tabs.length > 1 && <div data-tour="attendance"><Tabs tabs={tabs} value={active} onChange={setTab} /></div>}
 
       {active === "mine" && (
         <>

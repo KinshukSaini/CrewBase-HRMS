@@ -7,7 +7,7 @@ import { leaveBalance } from "@/lib/logic";
 export function LeaveBalances({ employeeId }: { employeeId: string }) {
   const state = useDemo();
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div data-tour="leave-balances" className="grid gap-4 sm:grid-cols-3">
       {state.leaveTypes.map((t) => {
         const b = leaveBalance(state, employeeId, t.id);
         const pct = b.quota ? Math.max(0, (b.available / b.quota) * 100) : 0;

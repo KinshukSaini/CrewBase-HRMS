@@ -25,6 +25,7 @@
   --info: #1d4ed8;
   --info-soft: #eaf0fd;
   --overlay: rgb(28 27 25 / 0.3);
+  --tour-overlay: rgb(28 27 25 / 0.55);
   --brand: #0f766e;
   --brand-dot: #14b8a6;
   color-scheme: light;
@@ -53,6 +54,7 @@
   --info: #7aa7fa;
   --info-soft: #1a2540;
   --overlay: rgb(0 0 0 / 0.55);
+  --tour-overlay: rgb(0 0 0 / 0.65);
   --brand: #2bb5a3;
   --brand-dot: #5eead4;
   color-scheme: dark;
@@ -90,6 +92,14 @@ body {
 
 * {
   border-color: var(--border);
+}
+
+/* Product tour: dims the whole page except the highlighted area. */
+@utility tour-dim {
+  background: var(--tour-overlay);
+}
+@utility tour-spotlight {
+  box-shadow: 0 0 0 2px var(--primary), 0 0 0 200vmax var(--tour-overlay);
 }
 
 @theme {

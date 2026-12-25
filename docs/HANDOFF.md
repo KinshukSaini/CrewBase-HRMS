@@ -32,6 +32,8 @@ Product docs: `docs/PRD.md` (scope), `docs/REQUIREMENTS.md` (functional + non-fu
 - **Landing page**, light and dark themes (dark = charcoal, never pure black), new logo (teal "C" with a dot).
 - **Demo mode**: `/demo` opens the app on a fake company ("Brightleaf Labs", 13 people) stored in `localStorage`.
   A "View as" switcher shows Admin, Manager and Employee views. Settings → "Reset demo data" restarts it.
+- **Product tour**: starts once per browser for new demo visitors; replay with "Take the tour" in the sidebar. Steps and text are in
+  `lib/tour.ts`; they point at `data-tour="..."` labels on the screens.
 - **Dashboard** per role; **People** (search, add/edit with checks, deactivate, CSV export for admins, profile pages);
   **Attendance** (clock in/out, late marking with grace period, team view, monthly register with CSV export);
   **Leave** (apply with working-day counting, balances, approve/reject, cancel); **Settings** (shift, work week, quotas, holidays).
@@ -40,7 +42,7 @@ Product docs: `docs/PRD.md` (scope), `docs/REQUIREMENTS.md` (functional + non-fu
 - **Hiring** (Admin/Manager only): 12 fictional candidates; add resumes as PDF, Word, text or pasted text; chat to shortlist.
   Resumes are condensed once into short profiles so 25 candidates fit Groq's free limit. Answers show a score, matched and missing
   requirements, and a quote checked against the resume. Candidate names (full, first and surname) are hidden from the AI.
-- **Tests**: `npm test` runs 64 tests in `tests/` (leave, attendance, permissions, hiring, auth). They catch 8 deliberately
+- **Tests**: `npm test` runs 72 tests in `tests/` (leave, attendance, permissions, hiring, auth, tour). They catch 8 deliberately
   broken rules. Not covered: screens, real Google sign-in, AI ranking quality.
 
 ## How the code is organised
@@ -85,7 +87,7 @@ GitHub is **not** connected to Vercel yet, so pushing does not deploy; deploys a
 - Work on a branch, merge into `main` only when asked; commits end with a `Co-Authored-By` line.
 
 ## Known problems
-- **AI ranking: fixed and tried against the live AI (22 Dec), not yet deployed.** The AI now only lists requirements and marks each candidate
+- **AI ranking: fixed and live since 25 Dec.** The AI now only lists requirements and marks each candidate
   met / partly / no; `lib/hiring-score.ts` works out the score for every candidate and checks listed skills and total years
   itself. Marks for softer requirements (e.g. "fintech background") still come from the AI and can vary.
 - **No real database**: demo data is per browser; signed-in users are layered onto demo employees.
@@ -96,7 +98,7 @@ GitHub is **not** connected to Vercel yet, so pushing does not deploy; deploys a
 
 ## Next steps (suggested order)
 1. Rotate the Groq key if needed (see above).
-2. Merge and deploy the hiring ranking fix.
+2. Done: hiring ranking fix and product tour are live.
 3. Add Supabase keys to Vercel (and `NEXT_PUBLIC_SITE_URL`) so Google sign-in works live.
 4. Connect the GitHub repo to Vercel for automatic deploys.
 5. Real database for employees, attendance and leave (Supabase Postgres with row-level security); then turn `DEMO_MODE` off

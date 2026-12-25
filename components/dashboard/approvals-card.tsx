@@ -11,7 +11,7 @@ import { pendingApprovals } from "@/lib/logic";
 export function ApprovalsCard() {
   const items = pendingApprovals(useDemo());
   return (
-    <Card>
+    <Card data-tour="approvals">
       <CardHeader
         title="Waiting for you"
         description={items.length ? `${items.length} ${items.length === 1 ? "request needs" : "requests need"} a decision` : undefined}

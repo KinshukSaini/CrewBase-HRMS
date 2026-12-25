@@ -45,7 +45,7 @@ export function LeaveView() {
         description="Balances, requests and approvals."
         action={<Button onClick={() => setApplying(true)}><Plus className="size-4" /> Apply for leave</Button>}
       />
-      {tabs.length > 1 && <Tabs tabs={tabs} value={active} onChange={setTab} />}
+      {tabs.length > 1 && <div data-tour="leave"><Tabs tabs={tabs} value={active} onChange={setTab} /></div>}
 
       {active === "mine" && (
         <>
