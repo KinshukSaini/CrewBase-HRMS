@@ -2,3 +2,5 @@
 node_modules
 .claude
 tsconfig.tsbuildinfo
+.env*
+client_secret*.json
